@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed Systems Dashboard - Ingress Security Guard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b111e; color: #e2e8f0; padding: 30px; text-align: center; }
+        .container { max-width: 800px; margin: 0 auto; background: #111827; padding: 25px; border-radius: 12px; border: 1px solid #1f2937; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { color: #38bdf8; margin-bottom: 5px; }
+        .btn { background: #0284c7; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 6px; cursor: pointer; transition: 0.3s; margin: 10px; font-weight: bold; }
+        .btn:hover { background: #0369a1; }
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+        select { padding: 10px; font-size: 16px; border-radius: 6px; background: #1f2937; color: white; border: 1px solid #4b5563; }
+        #log-screen { background: #010409; border: 1px solid #30363d; padding: 15px; border-radius: 6px; text-align: left; direction: ltr; font-family: monospace; height: 300px; overflow-y: auto; margin-top: 20px; color: #39ff14; white-space: pre-line; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Distributed Systems Dashboard & Ingress Boundary Guard</h1>
+        <p style="color: #94a3b8;">Multi-Tenant Traffic Simulation & DDoS Mitigation via Sliding Window Log</p>
+        
+        <hr style="border-color: #1f2937; margin: 20px 0;">
+
+        <div>
+            <label style="font-weight: bold;">Tenant Tier: </label>
+            <select id="tierSelect">
+                <option value="STANDARD_TENANT">Standard Tenant (Limit: 10 Requests)</option>
+                <option value="PREMIUM_TENANT">Premium Tenant (Limit: 20 Requests)</option>
+            </select>
+        </div>
+
+        <br>
+        <button class="btn" onclick="sendSingleRequest()">Execute Single RMI Remote Transfer</button>
+        <button class="btn btn-danger" onclick="launchDdosAttack()">Simulate Heavy DDoS Burst Attack 💥</button>
+
+        <h3 style="text-align: left; margin-top: 25px; color: #38bdf8;">Live Network Monitoring & Verification Logs:</h3>
+        <div id="log-screen">[System Ready] Web client initialized. Waiting for action...</div>
+    </div>
+
+    <script>
+        const logScreen = document.getElementById('log-screen');
+        const baseUrl = 'http://localhost:8080/api/traffic';
+
+        function appendLog(text, isError = false) {
+            const time = new Date().toLocaleTimeString();
+            const color = isError ? '#ff4a4a' : '#39ff14';
+            logScreen.innerHTML += `<span style="color: ${color}">[${time}] ${text}</span>\n`;
+            logScreen.scrollTop = logScreen.scrollHeight;
+        }
+
+        
+        async function sendSingleRequest() {
+            const tier = document.getElementById('tierSelect').value;
+            try {
+                const response = await fetch(`${baseUrl}?ip=176.12.84.22&tier=${tier}`);
+                const data = await response.json();
+                
+                if (response.status === 429) {
+                    appendLog(`🔴 BLOCKED: ${data.message}`, true);
+                } else {
+                    appendLog(`🟢 ALLOWED: ${data.message}`);
+                }
+            } catch (err) {
+                appendLog(`❌ Error connecting to Java Backend: ${err.message}`, true);
+            }
+        }
+
+      
+        function launchDdosAttack() {
+            appendLog("⚠️ Launching Burst Attack Simulator (15 Packets Inbound)...", true);
+            for (let i = 1; i <= 15; i++) {
+                setTimeout(() => {
+                    sendSingleRequest();
+                }, i * 100); 
+            }
+        }
+    </script>
+</body>
+</html>
